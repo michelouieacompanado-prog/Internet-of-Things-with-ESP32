@@ -1,0 +1,19 @@
+Checking native > cppcheck (platform: native)
+--------------------------------------------------------------------------------
+src\app_ble.c:174: [low:style] The function 'init_ble' is never used. [unusedFunction]
+src\app_sw.c:8: [low:style] The function 'init_hw' is never used. [unusedFunction]
+src\app_sw.c:23: [low:style] The function 'switch_set' is never used. [unusedFunction]
+src\app_sw.c:30: [low:style] The function 'switch_get' is never used. [unusedFunction]
+src\main.c:20: [low:style] The function 'app_main' is never used. [unusedFunction]
+========================== [PASSED] Took 0.20 seconds ==========================
+
+Component     HIGH    MEDIUM    LOW
+-----------  ------  --------  -----
+src            0        0        5
+
+Total          0        0        5
+
+Environment    Tool      Status    Duration
+-------------  --------  --------  ------------
+native         cppcheck  PASSED    00:00:00.198
+========================= 1 succeeded in 00:00:00.198 =========================

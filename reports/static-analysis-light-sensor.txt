@@ -1,0 +1,19 @@
+Checking native > cppcheck (platform: native)
+--------------------------------------------------------------------------------
+src\app_ble.c:132: [low:style] The function 'appble_update_state' is never used. [unusedFunction]
+src\app_ble.c:145: [low:style] The function 'init_ble' is never used. [unusedFunction]
+src\app_sensor.c:73: [low:style] The function 'init_hw' is never used. [unusedFunction]
+src\app_sensor.c:98: [low:style] The function 'is_light_low' is never used. [unusedFunction]
+src\main.c:20: [low:style] The function 'app_main' is never used. [unusedFunction]
+========================== [PASSED] Took 0.16 seconds ==========================
+
+Component     HIGH    MEDIUM    LOW
+-----------  ------  --------  -----
+src            0        0        5
+
+Total          0        0        5
+
+Environment    Tool      Status    Duration
+-------------  --------  --------  ------------
+native         cppcheck  PASSED    00:00:00.163
+========================= 1 succeeded in 00:00:00.163 =========================
