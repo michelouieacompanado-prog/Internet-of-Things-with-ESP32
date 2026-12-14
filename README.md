@@ -240,23 +240,3 @@ All LOW findings are of type `unusedFunction` (style). The complete list is show
 
 | Node | File | Line | Function |
 |------|------|-----:|----------|
-| Gateway | `src/app_ble.c` | 101 | `appble_set_switch` |
-| Gateway | `src/app_ble.c` | 125 | `init_ble` |
-| Gateway | `src/app_ip.c` | 54 | `appip_connect_wifi` |
-| Gateway | `src/app_web.c` | 48 | `appweb_init` |
-| Gateway | `src/app_web.c` | 53 | `appweb_start_server` |
-| Gateway | `src/main.c` | 32 | `app_main` |
-| Light Sensor | `src/app_ble.c` | 132 | `appble_update_state` |
-| Light Sensor | `src/app_ble.c` | 145 | `init_ble` |
-| Light Sensor | `src/app_sensor.c` | 73 | `init_hw` |
-| Light Sensor | `src/app_sensor.c` | 98 | `is_light_low` |
-| Light Sensor | `src/main.c` | 20 | `app_main` |
-| Switch | `src/app_ble.c` | 174 | `init_ble` |
-| Switch | `src/app_sw.c` | 8 | `init_hw` |
-| Switch | `src/app_sw.c` | 23 | `switch_set` |
-| Switch | `src/app_sw.c` | 30 | `switch_get` |
-| Switch | `src/main.c` | 20 | `app_main` |
-
-</details>
-
-**Note:** The flagged functions are module API functions, functions passed between modules as callbacks, or the `app_main` entry point. cppcheck does not resolve these call sites across source files in this configuration, so they are reported as unused. These are style-level notices and do not indicate functional defects.
