@@ -11,7 +11,7 @@ Complete PlatformIO & ESP-IDF implementation for a BLE Mesh smart home network f
 
 ---
 
-## 🏗 System Architecture
+##  System Architecture
 
 ```text
                +----------------------+
@@ -38,7 +38,7 @@ Complete PlatformIO & ESP-IDF implementation for a BLE Mesh smart home network f
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```text
 Internet-of-Things-with-ESP32/
@@ -88,7 +88,7 @@ Internet-of-Things-with-ESP32/
 
 ---
 
-## 🛠 Prerequisites
+##  Prerequisites
 
 * [PlatformIO Core or VS Code PlatformIO IDE](https://platformio.org/)
 * ESP-IDF framework
@@ -98,7 +98,7 @@ Internet-of-Things-with-ESP32/
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### 1. Light Sensor Node
 ```bash
@@ -123,7 +123,7 @@ pio run -t upload
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 The application logic for each node is verified with the PlatformIO **Unity** test framework on the `native` environment, which builds and runs the tests on the host machine. Static analysis is performed with **cppcheck**, which PlatformIO installs automatically. Neither check requires ESP32 hardware.
 
