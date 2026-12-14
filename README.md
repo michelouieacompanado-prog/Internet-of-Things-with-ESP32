@@ -1,17 +1,28 @@
-# Internet of Things with ESP32 - Chapter 9 (BLE Mesh Smart Home)
+# Internet of Things with ESP32 — Chapter 9 (BLE Mesh Smart Home)
 
 ![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP--IDF%205.3.1-orange?logo=platformio)
 ![Hardware](https://img.shields.io/badge/ESP32-DevKit%20V4-blue?logo=espressif)
 ![Unit Tests](https://img.shields.io/badge/Unit%20Tests-9%2F9%20Passed-brightgreen)
 ![Static Analysis](https://img.shields.io/badge/cppcheck-0%20High%20%7C%200%20Medium-brightgreen)
 
-Complete PlatformIO & ESP-IDF implementation for a BLE Mesh smart home network featuring three distinct nodes: Light Sensor, Switch, and Gateway.
+A decentralized **Bluetooth Low Energy (BLE) Mesh** smart home lighting control system built with **ESP-IDF v5.3.1** and **PlatformIO** across three **AZ-Delivery ESP32 DevKit V4** nodes: **Light Sensor**, **Switch/Relay**, and **Wi-Fi HTTP Gateway**.
 
-📄 **Detailed Laboratory Report:** [LAB_REPORT.md](LAB_REPORT.md)
+- **Detailed Laboratory Report:** [LAB_REPORT.md](LAB_REPORT.md)
+- **Hardware Wiring:** [docs/hardware.md](docs/hardware.md)
+- **System Design:** [docs/design.md](docs/design.md)
 
 ---
 
-##  System Architecture
+## Key Features
+
+- **Autonomous Edge Control (No Wi-Fi Required):** The Light Sensor and Switch nodes communicate directly over 2.4 GHz BLE Mesh (`0xC000`), allowing automatic lighting control even without internet or router access.
+- **Local Wi-Fi Web Gateway:** The Gateway node hosts an embedded HTTP server on port `80` with mobile-friendly `GET /on` and `GET /off` controls, bridging any smartphone browser on the local hotspot to the BLE Mesh.
+- **Active-LOW Relay Protection:** `GPIO4` initializes `HIGH` at boot so the 5V relay remains safely `OFF` during power-up and resets.
+- **Host-Based Verification:** Core application logic is unit-tested on the `native` PlatformIO environment using **Unity** and statically analyzed with **cppcheck** (0 High, 0 Medium defects).
+
+---
+
+## System Architecture
 
 ```text
                +----------------------+
@@ -30,15 +41,20 @@ Complete PlatformIO & ESP-IDF implementation for a BLE Mesh smart home network f
 | Light Sensor Node  |         |    Switch Node     |
 | (Gen OnOff Server) +-------->| (Gen OnOff Server  |
 +--------------------+ Publish |  & OnOff Client)   |
-        TSL2561        Status  +---------+----------+
-       (<30 lux)                         |
+      LDR Module       Status  +---------+----------+
+       (GPIO21)                          |
                                          v
                                     Relay Module
+                                      (GPIO4)
 ```
+
+### How It Works
+1. **Sensor-to-Relay (Autonomous):** `LightSensorNode` polls `GPIO21` every `1000 ms`. When covered (`DO=1`, Dark), it publishes `ON` to group `0xC000`. `SwitchNode` receives the publication via its subscribed `Generic OnOff Client` and drives `GPIO4` `LOW` to energize the relay.
+2. **Web-to-Relay (Gateway):** A user on the local Wi-Fi network opens `http://<Gateway-IP>` and taps **ON** or **OFF**. `GatewayNode` broadcasts `ESP_BLE_MESH_MODEL_OP_GEN_ONOFF_SET_UNACK` to the mesh, which `SwitchNode` handles on its `Generic OnOff Server`.
 
 ---
 
-##  Repository Structure
+## Repository Structure
 
 ```text
 Internet-of-Things-with-ESP32/
@@ -70,80 +86,90 @@ Internet-of-Things-with-ESP32/
 └── reports/                        # Static analysis (cppcheck) reports
 ```
 
-* **`common/`**:
-  * **`ble/`** (`app_blecommon.c/h`): Device UUID generation, Bluetooth controller initialization, provisioning, and health attention event dispatchers.
-  * **`led/`** (`app_ledattn.c/h`): GPIO19 indicator for visual attention during BLE Mesh provisioning.
-  * **`esp-idf-lib/components/`**: Standard `i2cdev` bus driver and `tsl2561` ambient light sensor library.
-* **`ch9/light_sensor/`**:
-  * Reads ambient light from the TSL2561 sensor every 1 second over I2C (`SDA: GPIO21`, `SCL: GPIO22`).
-  * Triggers OnOff state changes when illuminance crosses the `30 lux` threshold.
-  * Publishes status updates to all mesh nodes.
-* **`ch9/switch/`**:
-  * Controls the relay on `GPIO4`.
-  * Receives commands from the Gateway (`Generic OnOff Server`) and sensor updates (`Generic OnOff Client`) to toggle the relay.
-* **`ch9/gateway/`**:
-  * Connects to local Wi-Fi station.
-  * Serves an HTTP web UI allowing users to submit `ON`/`OFF` commands.
-  * Translates web requests into BLE Mesh `Generic OnOff Set` packets directed to the switch.
+---
+
+## Hardware Pinout
+
+| Node | Component | ESP32 Pin | Notes |
+| :--- | :--- | :--- | :--- |
+| **Light Sensor** | LDR Module `DO` | `GPIO21` | Digital input with internal pull-up (`DO=1` Dark, `DO=0` Bright) |
+| **Switch** | 5V Relay `IN` | `GPIO4` | Active-LOW (`0` = Relay ON, `1` = Relay OFF) |
+| **All Nodes** | Attention LED | `GPIO19` | Visual indicator during BLE Mesh provisioning |
 
 ---
 
-##  Prerequisites
+## Prerequisites
 
 * [PlatformIO Core or VS Code PlatformIO IDE](https://platformio.org/)
-* ESP-IDF framework
-* ESP32 Development Boards (x3)
-* TSL2561 Sensor & Relay Module
+* ESP-IDF framework (v5.3.1)
+* ESP32 Development Boards (x3, AZ-Delivery DevKit V4)
+* 3-Pin LDR Photosensitive Module & 5V Relay Module
 * [nRF Mesh Mobile App](https://www.nordicsemi.com/Products/Development-tools/nRF-Mesh) for iOS / Android
 
 ---
 
-##  Getting Started
+## Getting Started
 
-### 1. Light Sensor Node
+### 1. Build & Flash Each Node
 ```bash
-cd ch9/light_sensor
-pio run -t upload
-```
+# Light Sensor Node
+pio run -e light_sensor -t upload
 
-### 2. Switch Node
-```bash
-cd ch9/switch
-pio run -t upload
-```
+# Switch / Relay Node
+pio run -e switch -t upload
 
-### 3. Gateway Node
-```bash
-cd ch9/gateway
-# Set environment variables for your Wi-Fi credentials
+# Gateway Node (set Wi-Fi hotspot credentials first)
 export WIFI_SSID="your_wifi_ssid"
 export WIFI_PASS="your_wifi_password"
-pio run -t upload
+pio run -e gateway -t upload
+```
+
+### 2. nRF Mesh App Configuration
+Provision all three nodes in **nRF Mesh** and bind **Application Key 1** to each model:
+
+| Node Name | Element | Model Name | AppKey | Publish | Subscribe |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `LightSensorNode` | Element 1 | Generic OnOff Server | AppKey 1 | `0xC000` | — |
+| `SwitchNode` | Element 1 | Generic OnOff Server | AppKey 1 | — | `0xC000` |
+| `SwitchNode` | Element 1 | Generic OnOff Client | AppKey 1 | — | `0xC000` |
+| `GatewayNode` | Element 1 | Generic OnOff Client | AppKey 1 | — | — |
+
+### 3. Serial Monitor (CMD / PowerShell)
+Always include `--dtr 0 --rts 0` so the serial terminal does not hold the ESP32 in reset:
+```cmd
+pio device monitor --port COM3 --baud 115200 --dtr 0 --rts 0
 ```
 
 ---
 
-##  Testing
+## Troubleshooting
+
+- **Relay does not respond after re-flashing:** Flashing erases NVS mesh credentials. Re-provision the flashed node(s) in the **nRF Mesh** app.
+- **LDR sensor stays `BRIGHT` when covered:** Adjust the blue potentiometer on the LDR module clockwise until covering it switches `DO` to `DARK`.
+- **ESP32 freezes when opening PuTTY:** Set **Flow control** to `None` in PuTTY, or use `pio device monitor ... --dtr 0 --rts 0`.
+
+---
+
+## Testing
 
 The application logic for each node is verified with the PlatformIO **Unity** test framework on the `native` environment, which builds and runs the tests on the host machine. Static analysis is performed with **cppcheck**, which PlatformIO installs automatically. Neither check requires ESP32 hardware.
 
 ### Running the Tests
 
-Run the following commands from the directory of the node under test (`gateway`, `light_sensor`, or `switch`):
+Run the following commands from the project root:
 
 ```bash
-cd ch9/<node>
-pio test -e native     # Unit tests
-pio check -e native    # Static analysis
+pio test -e native     # Run all Unity unit tests
+pio check -e native    # Run cppcheck static analysis
 ```
 
 ### Results Summary
 
 | Node | Unit Tests | Static Analysis (cppcheck) |
 |------|:----------:|:--------------------------:|
-| Gateway (`ch9/gateway`) | ✅ Passed (2/2) | ✅ Passed (6 low) |
-| Light Sensor (`ch9/light_sensor`) | ✅ Passed | ✅ Passed (5 low) |
-| Switch (`ch9/switch`) | ✅ Passed (3/3) | ✅ Passed (5 low) |
+| Gateway (`test_gateway`) | Passed (2/2) | Passed (6 low) |
+| Light Sensor (`test_light_sensor`) | Passed (4/4) | Passed (5 low) |
+| Switch (`test_switch`) | Passed (3/3) | Passed (5 low) |
 
 No HIGH or MEDIUM severity findings were reported.
 
@@ -156,13 +182,13 @@ No HIGH or MEDIUM severity findings were reported.
 
 #### Switch Node
 
-Test file: `ch9/switch/test/test_switch_state.cpp`
+Test file: `test/test_switch/test_switch_state.cpp`
 
 | Test Case | Description | Result |
 |-----------|-------------|:------:|
-| `test_switch_off` | Verifies that the switch state can be set to OFF | ✅ Passed |
-| `test_switch_on` | Verifies that the switch state can be set to ON | ✅ Passed |
-| `test_switch_can_turn_off_after_on` | Verifies that the switch returns to OFF after being turned ON | ✅ Passed |
+| `test_switch_off` | Verifies that the switch state can be set to OFF | Passed |
+| `test_switch_on` | Verifies that the switch state can be set to ON | Passed |
+| `test_switch_can_turn_off_after_on` | Verifies that the switch returns to OFF after being turned ON | Passed |
 
 **Switch unit test**
 
@@ -173,12 +199,12 @@ Test file: `ch9/switch/test/test_switch_state.cpp`
 
 #### Gateway Node
 
-Test file: `ch9/gateway/test/test_switch_command.cpp`
+Test file: `test/test_gateway/test_switch_command.cpp`
 
 | Test Case | Description | Result |
 |-----------|-------------|:------:|
-| `test_switch_on_returns_one` | Verifies that an ON command returns `1` | ✅ Passed |
-| `test_switch_off_returns_zero` | Verifies that an OFF command returns `0` | ✅ Passed |
+| `test_switch_on_returns_one` | Verifies that an ON command returns `1` | Passed |
+| `test_switch_off_returns_zero` | Verifies that an OFF command returns `0` | Passed |
 
 **Gateway unit test**
 
@@ -193,9 +219,9 @@ Tool: cppcheck (v1.21100.230717), executed through `pio check`.
 
 | Node | HIGH | MEDIUM | LOW | Status |
 |------|:----:|:------:|:---:|:------:|
-| Gateway | 0 | 0 | 6 | ✅ Passed |
-| Light Sensor | 0 | 0 | 5 | ✅ Passed |
-| Switch | 0 | 0 | 5 | ✅ Passed |
+| Gateway | 0 | 0 | 6 | Passed |
+| Light Sensor | 0 | 0 | 5 | Passed |
+| Switch | 0 | 0 | 5 | Passed |
 
 **Light sensor cppcheck**
 
