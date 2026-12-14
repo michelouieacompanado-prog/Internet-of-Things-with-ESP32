@@ -40,6 +40,36 @@ Complete PlatformIO & ESP-IDF implementation for a BLE Mesh smart home network f
 
 ## 📁 Repository Structure
 
+```text
+Internet-of-Things-with-ESP32/
+├── README.md                       # System documentation and operational guide
+├── LAB_REPORT.md                   # Detailed laboratory report
+├── .gitignore                      # Git ignore rules for build artifacts
+├── platformio.ini                  # Environments: light_sensor, switch, gateway, native
+├── CMakeLists.txt                  # ESP-IDF root project definition
+├── sdkconfig.defaults              # Default ESP-IDF configuration
+├── partitions.csv                  # 4MB flash partition table
+├── docs/
+│   ├── hardware.md                 # Pin tables and hardware wiring
+│   └── design.md                   # BLE Mesh topology and FreeRTOS design
+├── include/                        # Header files (mirrors src/)
+│   ├── common/                     # Shared BLE Mesh & LED attention headers
+│   ├── gateway/                    # Gateway Wi-Fi, HTTP, and BLE headers
+│   ├── light_sensor/               # LDR sensor and threshold headers
+│   └── switch/                     # Relay hardware and state headers
+├── src/                            # Implementations (mirrors include/)
+│   ├── CMakeLists.txt              # Selects sources based on PIOENV
+│   ├── common/                     # Shared BLE Mesh & LED attention sources
+│   ├── gateway/                    # Gateway implementation
+│   ├── light_sensor/               # Light sensor implementation
+│   └── switch/                     # Switch/relay implementation
+├── test/                           # Unity native unit tests
+│   ├── test_gateway/               # Gateway command unit tests
+│   ├── test_light_sensor/          # Light threshold unit tests
+│   └── test_switch/                # Switch state unit tests
+└── reports/                        # Static analysis (cppcheck) reports
+```
+
 * **`common/`**:
   * **`ble/`** (`app_blecommon.c/h`): Device UUID generation, Bluetooth controller initialization, provisioning, and health attention event dispatchers.
   * **`led/`** (`app_ledattn.c/h`): GPIO19 indicator for visual attention during BLE Mesh provisioning.
