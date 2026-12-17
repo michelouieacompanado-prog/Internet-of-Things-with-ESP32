@@ -3,7 +3,18 @@
 ![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP--IDF%205.3.1-orange?logo=platformio)
 ![Hardware](https://img.shields.io/badge/ESP32-DevKit%20V4-blue?logo=espressif)
 ![Unit Tests](https://img.shields.io/badge/Unit%20Tests-9%2F9%20Passed-brightgreen)
-![Static Analysis](https://img.shields.io/badge/cppcheck-0%20High%20%7C%200%20Medium-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+**Authors:**  
+Shyane Novelle R. Canayan  
+Miche Louie B. Acompañado  
+Emmery Mendoza  
+
+**Program:** BS Computer Applications — Mindanao State University – Iligan Institute of Technology (MSU-IIT)  
+**Course:** BCA152 – Microcontrollers  
+**Instructor:** Asst. Prof. Paul Rodolf P. Castor, M.Sc.
+
+---
 
 A decentralized **Bluetooth Low Energy (BLE) Mesh** smart home lighting control system built with **ESP-IDF v5.3.1** and **PlatformIO** across three **AZ-Delivery ESP32 DevKit V4** nodes: **Light Sensor**, **Switch/Relay**, and **Wi-Fi HTTP Gateway**.
 
@@ -54,18 +65,32 @@ A decentralized **Bluetooth Low Energy (BLE) Mesh** smart home lighting control 
 
 ---
 
+## Hardware Circuit & Pinout
+
+![Hardware Circuit Setup](docs/circuit.jpg)
+
+| Node | Component | ESP32 Pin | Notes |
+| :--- | :--- | :--- | :--- |
+| **Light Sensor** | LDR Module `DO` | `GPIO21` | Digital input with internal pull-up (`DO=1` Dark, `DO=0` Bright) |
+| **Switch** | 5V Relay `IN` | `GPIO4` | Active-LOW (`0` = Relay ON, `1` = Relay OFF) |
+| **All Nodes** | Attention LED | `GPIO19` | Visual indicator during BLE Mesh provisioning |
+
+---
+
 ## Repository Structure
 
 ```text
 Internet-of-Things-with-ESP32/
 ├── README.md                       # System documentation and operational guide
 ├── LAB_REPORT.md                   # Detailed laboratory report
+├── LICENSE                         # MIT License
 ├── .gitignore                      # Git ignore rules for build artifacts
 ├── platformio.ini                  # Environments: light_sensor, switch, gateway, native
 ├── CMakeLists.txt                  # ESP-IDF root project definition
 ├── sdkconfig.defaults              # Default ESP-IDF configuration
 ├── partitions.csv                  # 4MB flash partition table
 ├── docs/
+│   ├── circuit.jpg                 # Physical breadboard circuit setup
 │   ├── hardware.md                 # Pin tables and hardware wiring
 │   └── design.md                   # BLE Mesh topology and FreeRTOS design
 ├── include/                        # Header files (mirrors src/)
@@ -85,16 +110,6 @@ Internet-of-Things-with-ESP32/
 │   └── test_switch/                # Switch state unit tests
 └── reports/                        # Static analysis (cppcheck) reports
 ```
-
----
-
-## Hardware Pinout
-
-| Node | Component | ESP32 Pin | Notes |
-| :--- | :--- | :--- | :--- |
-| **Light Sensor** | LDR Module `DO` | `GPIO21` | Digital input with internal pull-up (`DO=1` Dark, `DO=0` Bright) |
-| **Switch** | 5V Relay `IN` | `GPIO4` | Active-LOW (`0` = Relay ON, `1` = Relay OFF) |
-| **All Nodes** | Attention LED | `GPIO19` | Visual indicator during BLE Mesh provisioning |
 
 ---
 
@@ -240,3 +255,29 @@ All LOW findings are of type `unusedFunction` (style). The complete list is show
 
 | Node | File | Line | Function |
 |------|------|-----:|----------|
+| Gateway | `src/app_ble.c` | 101 | `appble_set_switch` |
+| Gateway | `src/app_ble.c` | 125 | `init_ble` |
+| Gateway | `src/app_ip.c` | 54 | `appip_connect_wifi` |
+| Gateway | `src/app_web.c` | 48 | `appweb_init` |
+| Gateway | `src/app_web.c` | 53 | `appweb_start_server` |
+| Gateway | `src/main.c` | 32 | `app_main` |
+| Light Sensor | `src/app_ble.c` | 132 | `appble_update_state` |
+| Light Sensor | `src/app_ble.c` | 145 | `init_ble` |
+| Light Sensor | `src/app_sensor.c` | 73 | `init_hw` |
+| Light Sensor | `src/app_sensor.c` | 98 | `is_light_low` |
+| Light Sensor | `src/main.c` | 20 | `app_main` |
+| Switch | `src/app_ble.c` | 174 | `init_ble` |
+| Switch | `src/app_sw.c` | 8 | `init_hw` |
+| Switch | `src/app_sw.c` | 23 | `switch_set` |
+| Switch | `src/app_sw.c` | 30 | `switch_get` |
+| Switch | `src/main.c` | 20 | `app_main` |
+
+</details>
+
+**Note:** The flagged functions are module API functions, functions passed between modules as callbacks, or the `app_main` entry point. cppcheck does not resolve these call sites across source files in this configuration, so they are reported as unused. These are style-level notices and do not indicate functional defects.
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
