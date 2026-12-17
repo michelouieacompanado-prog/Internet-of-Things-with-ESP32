@@ -1,9 +1,13 @@
+<div align="center">
+
 # Internet of Things with ESP32 — Chapter 9 (BLE Mesh Smart Home)
 
 ![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP--IDF%205.3.1-orange?logo=platformio)
 ![Hardware](https://img.shields.io/badge/ESP32-DevKit%20V4-blue?logo=espressif)
 ![Unit Tests](https://img.shields.io/badge/Unit%20Tests-9%2F9%20Passed-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+</div>
 
 **Authors:**  
 Shyane Novelle R. Canayan  
@@ -36,27 +40,27 @@ A decentralized **Bluetooth Low Energy (BLE) Mesh** smart home lighting control 
 ## System Architecture
 
 ```text
-               +----------------------+
-               |   Browser / Client   |
-               +----------+-----------+
-                          | HTTP (Wi-Fi)
-                          v
-               +----------------------+
-               |     Gateway Node     |
-               |  (Gen OnOff Client)  |
-               +----------+-----------+
-                          |
-              BLE Mesh    |  Generic OnOff Set
-                          v
-+--------------------+         +--------------------+
-| Light Sensor Node  |         |    Switch Node     |
-| (Gen OnOff Server) +-------->| (Gen OnOff Server  |
-+--------------------+ Publish |  & OnOff Client)   |
-      LDR Module       Status  +---------+----------+
-       (GPIO21)                          |
-                                         v
-                                    Relay Module
-                                      (GPIO4)
+                        +----------------------+
+                        |   Browser / Client   |
+                        +----------+-----------+
+                                   | HTTP (GET /on, /off)
+                                   v
+                        +----------------------+
+                        |     Gateway Node     |
+                        |  (Gen OnOff Client)  |
+                        +----------+-----------+
+                                   |
+                       BLE Mesh    | Generic OnOff Set
+                                   v
++--------------------+  Publish  +--------------------+
+| Light Sensor Node  |  Status   |    Switch Node     |
+| (Gen OnOff Server) +---------->| (Gen OnOff Server  |
+|   LDR (GPIO21)     |  (0xC000) |  & OnOff Client)   |
++--------------------+           +---------+----------+
+                                           |
+                                           v
+                                      Relay Module
+                                        (GPIO4)
 ```
 
 ### How It Works
