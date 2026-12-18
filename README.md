@@ -10,8 +10,8 @@
 </div>
 
 **Authors:**  
-Shyane Novelle R. Canayan  
 Miche Louie B. Acompañado  
+Shyane Novelle R. Canayan  
 Emmery Mendoza  
 
 **Program:** BS Computer Applications — Mindanao State University – Iligan Institute of Technology (MSU-IIT)  
